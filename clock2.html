@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Analog Clock</title>
+
+<style>
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#e6e6e6;
+font-family:Arial;
+}
+
+.clock{
+width:350px;
+height:350px;
+border-radius:50%;
+position:relative;
+background:#f6f2d4;
+
+border:15px solid #caa43b;
+box-shadow:
+0 0 0 4px #e5c76b inset,
+0 0 0 8px #b8912e inset,
+inset 0 0 15px rgba(255,255,255,0.7),
+inset 0 -8px 15px rgba(0,0,0,0.4),
+0 10px 20px rgba(0,0,0,0.4);
+}
+
+.number{
+position:absolute;
+font-size:20px;
+font-weight:bold;
+transform:translate(-50%,-50%);
+}
+
+.hand{
+position:absolute;
+bottom:50%;
+left:50%;
+transform-origin:bottom;
+}
+
+.hour{
+width:6px;
+height:70px;
+background:black;
+}
+
+.minute{
+width:4px;
+height:100px;
+background:#333;
+}
+
+.second{
+width:2px;
+height:120px;
+background:#777;
+}
+
+.center{
+width:12px;
+height:12px;
+background:black;
+border-radius:50%;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+}
+
+.dot{
+width:4px;
+height:4px;
+background:black;
+border-radius:50%;
+position:absolute;
+}
+
+.big{
+width:7px;
+height:7px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="clock" id="clock">
+
+<div class="hand hour" id="hour"></div>
+<div class="hand minute" id="minute"></div>
+<div class="hand second" id="second"></div>
+
+<div class="center"></div>
+
+</div>
+
+<audio id="tick" src="tick.mp3"></audio>
+<audio id="tock" src="tock.mp3"></audio>
+
+<script>
+
+let clock=document.getElementById("clock");
+
+let center=175;
+let dotRadius=145;
+let numberRadius=115;
+
+/* create dots */
+
+for(let i=0;i<60;i++){
+
+let angle=i*6*Math.PI/180;
+
+let x=center + dotRadius*Math.sin(angle);
+let y=center - dotRadius*Math.cos(angle);
+
+let dot=document.createElement("div");
+dot.className="dot";
+
+if(i%5===0){
+dot.classList.add("big");
+}
+
+dot.style.left=x+"px";
+dot.style.top=y+"px";
+
+clock.appendChild(dot);
+
+}
+
+/* create numbers */
+
+for(let i=1;i<=12;i++){
+
+let angle=i*30*Math.PI/180;
+
+let x=center + numberRadius*Math.sin(angle);
+let y=center - numberRadius*Math.cos(angle);
+
+let num=document.createElement("div");
+num.className="number";
+num.innerText=i;
+
+num.style.left=x+"px";
+num.style.top=y+"px";
+
+clock.appendChild(num);
+
+}
+
+let toggle=true;
+
+/* clock movement */
+
+function updateClock(){
+
+let now=new Date();
+
+let h=now.getHours();
+let m=now.getMinutes();
+let s=now.getSeconds();
+
+let hourDeg=(h%12)*30 + m*0.5;
+let minDeg=m*6;
+let secDeg=s*6;
+
+document.getElementById("hour").style.transform="rotate("+hourDeg+"deg)";
+document.getElementById("minute").style.transform="rotate("+minDeg+"deg)";
+document.getElementById("second").style.transform="rotate("+secDeg+"deg)";
+
+/* analog tick-tock */
+
+if(toggle){
+document.getElementById("tick").play();
+}else{
+document.getElementById("tock").play();
+}
+
+toggle=!toggle;
+
+}
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+</script>
+
+</body>
+</html>
